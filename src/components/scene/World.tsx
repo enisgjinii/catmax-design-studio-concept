@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { SITE } from "@/lib/config/constraints";
 import type { EnclosureKind } from "@/lib/config/types";
 import type { EnclosureModel } from "@/lib/geometry/model";
 import { Prop, preloadProps, usePbr } from "./assets";
+import { GrassTufts, patchLawn, type Rect } from "./Lawn";
 
 const HW = SITE.houseWidthMm;
 const YD = SITE.yardDepthMm;
@@ -85,10 +86,18 @@ function Facade({ kind, top, bottom }: { kind: EnclosureKind; top: number; botto
 
 function Ground({ y = 0, balcony = false }: { y?: number; balcony?: boolean }) {
   const grass = usePbr("grass", 320000, 320000, 2400);
+  const material = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ ...grass, color: balcony ? "#8f9a8a" : "#9fc27c" });
+    if (!balcony) {
+      m.onBeforeCompile = patchLawn;
+      m.customProgramCacheKey = () => "lawn-v1";
+    }
+    return m;
+  }, [grass, balcony]);
+  useEffect(() => () => material.dispose(), [material]);
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 2, 6000]} receiveShadow>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, y - 2, 6000]} receiveShadow material={material}>
       <circleGeometry args={[160000, 48]} />
-      <meshStandardMaterial {...grass} color={balcony ? "#8f9a8a" : "#9fc27c"} />
     </mesh>
   );
 }
@@ -213,12 +222,24 @@ export function World({ model, kind, lite = false }: { model: EnclosureModel; ki
     }
   })();
 
+  // Keep tufts out of the enclosure footprint; quantised so dragging a slider does not rebuild them every step.
+  const q = (v: number) => Math.round(v / 500) * 500;
+  const cx = model.world.centre[0];
+  const cz = model.world.centre[1];
+  const reach = kind === "caboodle" ? Math.max(W, D) / 2 + 600 : 0;
+  const ex0 = kind === "caboodle" ? q(cx - reach) : q(originX - 500);
+  const ex1 = kind === "caboodle" ? q(cx + reach) : q(originX + W + 500);
+  const ez0 = kind === "caboodle" ? q(cz - reach) : -1;
+  const ez1 = kind === "caboodle" ? q(cz + reach) : q(D + 500);
+  const exclude = useMemo<Rect>(() => ({ x0: ex0, x1: ex1, z0: ez0, z1: ez1 }), [ex0, ex1, ez0, ez1]);
+
   return (
     <group name="world">
       <Suspense fallback={null}>
         <Ground y={balcony ? -3400 : 0} balcony={balcony} />
         <Facade kind={kind} top={facade.top} bottom={facade.bottom} />
         {!balcony && <Fence />}
+        {!balcony && <GrassTufts exclude={exclude} />}
         {!balcony && !lite && <Garden kind={kind} />}
         {kind === "patio" && <Paving x0={originX - 300} x1={originX + W + 300} z0={0} z1={D + 800} />}
         {kind === "backyard" && <Paving x0={originX - 600} x1={originX + W + 600} z0={0} z1={1200} />}

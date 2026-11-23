@@ -18,6 +18,7 @@ import { NetPanelMesh } from "./NetPanel";
 import { DimensionLabels, SlotMarkers } from "./Overlays";
 import { SKY_FOG, World } from "./World";
 import { registerCapture } from "./capture";
+import { Effects, fxState, useFxAllowed } from "./Effects";
 
 export interface SceneProps {
   config: DesignConfig;
@@ -80,7 +81,8 @@ function CaptureBridge() {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
     registerCapture(() => {
-      gl.render(scene, camera);
+      // With the effect composer active the last drawn frame is already the finished image.
+      if (!fxState.active) gl.render(scene, camera);
       return gl.domElement.toDataURL("image/jpeg", 0.92);
     });
     // Diagnostics for end-to-end tests: where is the camera right now?
@@ -91,7 +93,8 @@ function CaptureBridge() {
 }
 
 export function Lights({ quality }: { quality: "high" | "balanced" }) {
-  const map = quality === "high" ? 2048 : 1024;
+  // 4 mm/texel shadows only where a real GPU can afford them.
+  const map = useFxAllowed(quality) ? 4096 : 1024;
   return (
     <>
       <hemisphereLight args={["#dce9ef", "#8b9a7c", 0.25]} />
@@ -156,6 +159,10 @@ export function EnclosureScene(p: SceneProps & { lite?: boolean }) {
   );
 }
 
+function FxLayer({ quality }: { quality: "high" | "balanced" }) {
+  return useFxAllowed(quality) ? <Effects /> : null;
+}
+
 export default function SceneRoot(p: SceneProps) {
   const high = p.quality === "high";
   return (
@@ -164,7 +171,7 @@ export default function SceneRoot(p: SceneProps) {
       dpr={high ? [1, 2] : [1, 1.5]}
       frameloop={p.autoRotate ? "always" : "demand"}
       camera={{ fov: FOV, near: 0.1, far: 700, position: [9, 6, 11] }}
-      gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.02 }}
+      gl={{ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.02 }}
       onCreated={({ gl, scene }) => {
         scene.fog = new THREE.Fog(SKY_FOG, 70, 260);
         gl.domElement.addEventListener("webglcontextlost", (e) => {
@@ -180,6 +187,7 @@ export default function SceneRoot(p: SceneProps) {
       <EnclosureScene {...p} />
       <RenderProbe model={p.model} accessories={p.config.accessories} />
       <CaptureBridge />
+      <FxLayer quality={p.quality} />
     </Canvas>
   );
 }

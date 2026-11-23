@@ -51,6 +51,7 @@ graph, not just the state.
 ### Look and motion
 
 * **Real CC0 assets** from [Poly Haven](https://polyhaven.com) (credits in `public/assets/CREDITS.md`, reproducible with `node scripts/fetch-assets.mjs`): PBR textures for lawn, render, slate, pavers, fence, metal roof and concrete; a daytime HDRI sky for lighting and reflections; photoscanned glTF planters, plants, bench, outdoor table set, watering can and a concrete cat statue used as a cat-sized scale reference. Two tree models were tried and dropped (96-205 MB each).
+* **Realism pass** (`src/components/scene/Effects.tsx`, `Lawn.tsx`): screen-space ambient occlusion (N8AO), SMAA, filmic tone-mapping and a faint vignette; a procedural lawn (mowing stripes, tiling break-up in the shader) with ~2,200 instanced grass tufts; 4096 shadow maps. Effects switch on automatically only on real GPUs: software renderers (SwiftShader, as in headless CI) and touch devices skip them. Override with `?fx=on|off`.
 * **GSAP** (ScrollTrigger + SplitText, `src/lib/gsap.ts`, `src/components/motion/`, `src/components/home/`): a pinned, scroll-scrubbed 3D hero where the enclosure builds itself as you scroll, a pinned horizontal-scroll collection, masked line reveals, scrubbed word highlighting, counters, parallax and magnetic buttons. All of it falls back to static content under `prefers-reduced-motion`, without WebGL, and without JavaScript.
 
 Netting is a fragment shader (physical-mm diamond mesh, derivative anti-aliasing) on one quad per

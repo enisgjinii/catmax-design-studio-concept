@@ -190,7 +190,7 @@ test.describe("configurator: geometry, accessories, camera", () => {
   test("10. reset restores defaults and undo/redo work", async ({ page }) => {
     await openConfigurator(page, "?kind=backyard");
     const w = await page.getByTestId("spec-width").innerText();
-    await nudgeSlider(page, "slider-width", "ArrowRight", 5);
+    await nudgeSlider(page, "slider-width", "ArrowRight", 1); // one step = one undo entry, independent of render speed
     await expect(page.getByTestId("spec-width")).not.toHaveText(w);
     await page.getByTestId("undo").click();
     await expect(page.getByTestId("spec-width")).toHaveText(w);

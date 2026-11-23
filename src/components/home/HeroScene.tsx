@@ -6,6 +6,7 @@ import { type MutableRefObject, Suspense } from "react";
 import * as THREE from "three";
 import type { DesignConfig } from "@/lib/config/types";
 import type { EnclosureModel } from "@/lib/geometry/model";
+import { Effects, useFxAllowed } from "@/components/scene/Effects";
 import { EnclosureScene, Lights } from "@/components/scene/SceneRoot";
 import { SKY_FOG } from "@/components/scene/World";
 
@@ -39,6 +40,11 @@ function HeroCamera({ progress }: { progress: MutableRefObject<HeroProgress> }) 
   return null;
 }
 
+function HeroFx() {
+  const coarse = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+  return useFxAllowed(coarse ? "balanced" : "high") ? <Effects /> : null;
+}
+
 export default function HeroScene({ config, model, progress, active, onReady }: { config: DesignConfig; model: EnclosureModel; progress: MutableRefObject<HeroProgress>; active: boolean; onReady: () => void }) {
   return (
     <Canvas
@@ -46,7 +52,7 @@ export default function HeroScene({ config, model, progress, active, onReady }: 
       dpr={[1, 1.6]}
       frameloop={active ? "always" : "never"}
       camera={{ fov: 34, near: 0.1, far: 700, position: [12, 6, 13] }}
-      gl={{ antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.02 }}
+      gl={{ antialias: true, preserveDrawingBuffer: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.02 }}
       onCreated={({ scene }) => {
         scene.fog = new THREE.Fog(SKY_FOG, 70, 260);
         onReady();
@@ -58,6 +64,7 @@ export default function HeroScene({ config, model, progress, active, onReady }: 
         <Environment files="/assets/hdri/sky.hdr" background backgroundBlurriness={0.02} environmentIntensity={0.9} />
       </Suspense>
       <HeroCamera progress={progress} />
+      <HeroFx />
       <EnclosureScene
         lite
         config={config}
