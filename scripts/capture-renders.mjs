@@ -24,7 +24,7 @@ const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, de
 for (const s of shots) {
   await page.goto(`${BASE}/configurator?capture=1&${s.q}`, { waitUntil: "networkidle" });
   await page.waitForFunction(() => window.__CATMAX_RENDERED__ && document.querySelector("canvas"), null, { timeout: 60000 });
-  await page.waitForTimeout(2500); // let the camera settle and shadows resolve
+  await page.waitForLoadState("networkidle"); await page.waitForTimeout(6000); // real textures, HDRI and models stream in, then camera and shadows settle
   await page.screenshot({ path: `${OUT}${s.file}`, type: "jpeg", quality: 86 });
   console.log("captured", s.file);
 }

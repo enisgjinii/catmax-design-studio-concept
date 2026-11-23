@@ -7,16 +7,17 @@ import { ChevronDown } from "lucide-react";
 import type { EnclosureProduct } from "@/lib/catalog/products";
 import type { Preset } from "@/lib/config/defaults";
 import type { FaqItem } from "@/lib/content";
+import { Reveal, SplitLines } from "@/components/motion/Motion";
 import { cn } from "@/lib/utils";
 
-export function PageHeader({ eyebrow, title, lede, children }: { eyebrow?: string; title: ReactNode; lede?: ReactNode; children?: ReactNode }) {
+export function PageHeader({ eyebrow, title, lede, children }: { eyebrow?: string; title: string; lede?: ReactNode; children?: ReactNode }) {
   return (
     <section className="border-b border-border">
-      <div className="container-page py-14 md:py-20">
-        {eyebrow && <p className="eyebrow rise">{eyebrow}</p>}
-        <h1 className="display rise mt-3 max-w-3xl text-[2.6rem] md:text-6xl" style={{ animationDelay: "60ms" }}>{title}</h1>
-        {lede && <p className="rise prose-calm mt-5 text-lg" style={{ animationDelay: "120ms" }}>{lede}</p>}
-        {children && <div className="rise mt-7 flex flex-wrap gap-3" style={{ animationDelay: "180ms" }}>{children}</div>}
+      <div className="container-page py-16 md:py-24">
+        {eyebrow && <Reveal><p className="eyebrow">{eyebrow}</p></Reveal>}
+        <SplitLines as="h1" onLoad className="display mt-3 max-w-4xl text-[clamp(2.6rem,6.6vw,5.6rem)]">{title}</SplitLines>
+        {lede && <Reveal delay={0.25}><p className="prose-calm mt-6 text-lg md:text-xl">{lede}</p></Reveal>}
+        {children && <Reveal delay={0.35} className="mt-8 flex flex-wrap gap-3">{children}</Reveal>}
       </div>
     </section>
   );
@@ -26,8 +27,12 @@ export function SectionHead({ eyebrow, title, lede, className }: { eyebrow?: str
   return (
     <div className={cn("max-w-2xl", className)}>
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <h2 className="display mt-2 text-4xl md:text-5xl">{title}</h2>
-      {lede && <p className="prose-calm mt-4">{lede}</p>}
+      {typeof title === "string" ? (
+        <SplitLines as="h2" className="display mt-2 text-[clamp(2.2rem,5vw,4rem)]">{title}</SplitLines>
+      ) : (
+        <h2 className="display mt-2 text-[clamp(2.2rem,5vw,4rem)]">{title}</h2>
+      )}
+      {lede && <Reveal delay={0.15}><p className="prose-calm mt-4">{lede}</p></Reveal>}
     </div>
   );
 }

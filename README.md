@@ -19,6 +19,7 @@ npm run build && npm start
 | `npm run typecheck` / `npm run lint` | TypeScript (strict) and ESLint |
 | `npm test` | 54 Vitest unit tests (geometry, rules, accessories, quote, serialisation, PDF) |
 | `npm run test:e2e` | 36 Playwright tests (needs a build; starts `next start` on :3101) |
+| `npm run assets` | Re-downloads the CC0 textures, HDRI and models |
 | `npm run renders` | Regenerates `public/renders/*` from the live 3D scenes (server on :3100, or `BASE_URL=…`) |
 | `npm run perf` | Prints JS/page weight and time-to-3D |
 
@@ -46,6 +47,11 @@ The UI and 3D scene consume **one** authoritative `DesignConfig`. Every change r
 `finalizeConfig()` (clamp, repair, reconcile accessory slots), then `buildModel()` → `validateDesign()` →
 `buildQuote()` (memoised per config). Tests assert the geometry that was actually built in the three.js
 graph, not just the state.
+
+### Look and motion
+
+* **Real CC0 assets** from [Poly Haven](https://polyhaven.com) (credits in `public/assets/CREDITS.md`, reproducible with `node scripts/fetch-assets.mjs`): PBR textures for lawn, render, slate, pavers, fence, metal roof and concrete; a daytime HDRI sky for lighting and reflections; photoscanned glTF planters, plants, bench, outdoor table set, watering can and a concrete cat statue used as a cat-sized scale reference. Two tree models were tried and dropped (96-205 MB each).
+* **GSAP** (ScrollTrigger + SplitText, `src/lib/gsap.ts`, `src/components/motion/`, `src/components/home/`): a pinned, scroll-scrubbed 3D hero where the enclosure builds itself as you scroll, a pinned horizontal-scroll collection, masked line reveals, scrubbed word highlighting, counters, parallax and magnetic buttons. All of it falls back to static content under `prefers-reduced-motion`, without WebGL, and without JavaScript.
 
 Netting is a fragment shader (physical-mm diamond mesh, derivative anti-aliasing) on one quad per
 panel; the whole frame is ≤ 8 instanced draw calls.

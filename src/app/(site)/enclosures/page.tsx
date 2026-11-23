@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Reveal } from "@/components/motion/Motion";
 import { EnclosureCard, PageHeader, SectionHead } from "@/components/site/blocks";
 import { ENCLOSURE_PRODUCTS } from "@/lib/catalog/products";
 
@@ -12,9 +13,9 @@ export default function EnclosuresPage() {
         <Link href="/configurator" className="btn btn-primary">Design your enclosure</Link>
       </PageHeader>
       <section className="container-page mt-12">
-        <div className="grid gap-5 sm:grid-cols-2">
+        <Reveal stagger={0.1} className="grid gap-5 sm:grid-cols-2">
           {ENCLOSURE_PRODUCTS.map((p) => <EnclosureCard key={p.slug} p={p} />)}
-        </div>
+        </Reveal>
       </section>
       <section className="container-page mt-20">
         <SectionHead eyebrow="Not sure?" title="Questions CATMAX suggests you ask." lede="From CATMAX’s own guide to choosing an enclosure." />

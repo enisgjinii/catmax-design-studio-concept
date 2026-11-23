@@ -1,5 +1,6 @@
 "use client";
 
+import { useProgress } from "@react-three/drei";
 import dynamic from "next/dynamic";
 import { Component, type ReactNode, useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
@@ -98,6 +99,18 @@ function useWebglSupport(attempt: number): "checking" | "yes" | "no" {
   );
 }
 
+/** Slim progress bar while real textures, HDRI and models stream in. */
+function AssetProgress() {
+  const { active, progress } = useProgress();
+  if (!active) return null;
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-20" role="status" aria-label="Loading scenery">
+      <div className="h-0.5 bg-accent transition-[width] duration-300" style={{ width: `${Math.max(6, progress)}%` }} />
+      <p className="mx-auto mt-3 w-fit rounded-full border border-border bg-surface/90 px-3 py-1 text-xs text-ink-muted shadow-card backdrop-blur">Loading scenery…</p>
+    </div>
+  );
+}
+
 export function Viewport({ config, model }: { config: DesignConfig; model: EnclosureModel }) {
   const store = useConfigurator();
   const [failure, setFailure] = useState<"lost" | "error" | null>(null);
@@ -140,6 +153,7 @@ export function Viewport({ config, model }: { config: DesignConfig; model: Enclo
           />
         </SceneBoundary>
       )}
+      {phase === "ready" && <AssetProgress />}
       {phase === "ready" && store.showDimensions && <DimensionDom model={model} />}
       <SlotTipDom />
       {showFallback && (

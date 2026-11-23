@@ -5,6 +5,12 @@ test.describe("site journeys", () => {
   test("1-3. home → catalog → backyard → configurator loads", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("outdoor space");
+    // The hero is a pinned, scroll-driven 3D story; its call-to-action appears in the final beat.
+    await page.evaluate(() => {
+      const h = document.querySelector<HTMLElement>("[data-testid=hero]")!;
+      window.scrollTo(0, h.offsetTop + h.offsetHeight - window.innerHeight - 20);
+    });
+    await expect(page.getByTestId("hero-explore")).toBeVisible();
     await page.getByTestId("hero-explore").click();
     await expect(page).toHaveURL(/\/enclosures$/);
     await expect(page.locator("[data-testid^=enclosure-card-]")).toHaveCount(4);
