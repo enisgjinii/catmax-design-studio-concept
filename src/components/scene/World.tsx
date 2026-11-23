@@ -102,24 +102,36 @@ function Ground({ y = 0, balcony = false }: { y?: number; balcony?: boolean }) {
   );
 }
 
+/**
+ * Boundary fence as single-sided panels that face INTO the yard. Seen from inside they are solid timber;
+ * from outside (where the orbit camera often sits) they are culled, so a fence can never block the view
+ * of the enclosure. Shadows still fall because the shadow pass renders both sides.
+ */
 function Fence() {
-  const front = usePbr("fence", HW, 1800, 1500);
+  const rear = usePbr("fence", HW, 1800, 1500);
   const side = usePbr("fence", YD, 1800, 1500);
+  const rearMat = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ ...rear, color: "#d9c7b0", side: THREE.FrontSide });
+    m.shadowSide = THREE.DoubleSide;
+    return m;
+  }, [rear]);
+  const sideMat = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ ...side, color: "#d9c7b0", side: THREE.FrontSide });
+    m.shadowSide = THREE.DoubleSide;
+    return m;
+  }, [side]);
+  useEffect(() => () => { rearMat.dispose(); sideMat.dispose(); }, [rearMat, sideMat]);
   return (
     <group name="fence">
-      <mesh position={[0, 900, YD + 30]} castShadow receiveShadow>
-        <boxGeometry args={[HW + 40, 1800, 40]} />
-        <meshStandardMaterial {...front} color="#d9c7b0" />
+      <mesh position={[0, 900, YD]} rotation={[0, Math.PI, 0]} castShadow receiveShadow material={rearMat}>
+        <planeGeometry args={[HW, 1800]} />
       </mesh>
-      {[-HW / 2, HW / 2].map((x) => (
-        <mesh key={x} position={[x, 900, YD / 2]} castShadow receiveShadow>
-          <boxGeometry args={[40, 1800, YD]} />
-          <meshStandardMaterial {...side} color="#d9c7b0" />
-        </mesh>
-      ))}
-      {Array.from({ length: 10 }, (_, i) => (
-        <Box key={i} p={[-HW / 2 + (HW * i) / 9, 930, YD - 5]} s={[100, 1860, 100]} color="#5b4630" />
-      ))}
+      <mesh position={[-HW / 2, 900, YD / 2]} rotation={[0, Math.PI / 2, 0]} castShadow receiveShadow material={sideMat}>
+        <planeGeometry args={[YD, 1800]} />
+      </mesh>
+      <mesh position={[HW / 2, 900, YD / 2]} rotation={[0, -Math.PI / 2, 0]} castShadow receiveShadow material={sideMat}>
+        <planeGeometry args={[YD, 1800]} />
+      </mesh>
     </group>
   );
 }
@@ -133,8 +145,8 @@ function Garden({ kind }: { kind: EnclosureKind }) {
           {[0, 1, 2].map((i) => (
             <group key={i} position={[side * (HW / 2 - 700), 0, 1800 + i * 1900]} rotation={[0, side > 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
               <Prop name="planter_box_01" scale={1.5} />
-              {[-420, 0, 420].map((dx) => (
-                <Prop key={dx} name="shrub_04" position={[dx, 620, 0]} rotationY={dx} scale={3.2} />
+              {[-330, 330].map((dx) => (
+                <Prop key={dx} name="shrub_04" position={[dx, 600, 0]} rotationY={dx} scale={1.9} />
               ))}
             </group>
           ))}
