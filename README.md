@@ -73,3 +73,16 @@ authorised submission endpoint (`src/lib/quote/submit.ts` is the seam; it is off
 Known limitations: no demonstration cat model; shadcn/ui's CLI was not used (components are hand-written
 on Radix primitives in the same style); accessory placement is slot-based (click snap points), not free
 drag; custom enclosures use a rectangular footprint only; the house, yard and fence are generic.
+
+---
+
+## Author & maintainer
+
+**Enis Gjini** — Full-Stack Engineer & founder of [ANEN Builds](https://anenbuilds.com)  
+Kosovo · Available worldwide
+
+I build software for products that don't fit into templates — real-time 3D configurators, custom commerce platforms, business software and AI-powered tools — from the first interface to the infrastructure behind it.
+
+**Catmax Design Studio — 3D Cat Enclosure Configurator** is part of my project portfolio. It is built with Next.js, React, Three.js, Tailwind, TypeScript. See [AUTHOR.md](AUTHOR.md) for my full profile.
+
+[GitHub](https://github.com/enisgjinii) · [Portfolio](https://enis-gjini.framer.website/) · [ANEN Builds](https://anenbuilds.com) · [LinkedIn](https://linkedin.com/in/enisgjinii) · [hello@enis.dev](mailto:hello@enis.dev)
